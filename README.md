@@ -257,7 +257,7 @@ This project is licensed under the GPL-2.0+ License.
 Web Developer | WordPress Developer | WooCommerce Developer
 
 GitHub:
-https://github.com/YOUR_USERNAME
+https://github.com/pradeepshekhawat
 
 ---
 
