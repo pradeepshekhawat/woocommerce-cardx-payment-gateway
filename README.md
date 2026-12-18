@@ -1,272 +1,123 @@
 # CardX Payment Gateway for WooCommerce
 
-A lightweight and developer-friendly **CardX Payment Gateway** integration for **WooCommerce**.
+A WooCommerce payment gateway that takes card payments through the [CardX](https://developer.cardx.com/) Lightbox.
 
-This plugin allows WooCommerce stores to accept CardX payments through the CardX Lightbox while maintaining the standard WooCommerce checkout flow.
+> **Status: in development, not ready for live stores.** The checkout flow works against the CardX test account. Server-side payment verification and refunds are still to do (see the [roadmap](#roadmap)).
 
-> **Current Status:** Under Active Development 🚧
+## What it does
 
----
-
-## Features
-
-- WooCommerce Payment Gateway Integration
-- CardX Lightbox Payment Support
-- Secure Payment Processing
-- Pending Order Creation
-- Automatic Order Status Updates
-- AJAX Payment Confirmation
-- WooCommerce Order Management
-- Developer Friendly Architecture
-- WordPress Coding Standards
-
----
+- Adds **CardX** as a payment method under **WooCommerce → Settings → Payments**
+- Works with the classic checkout and registers a payment method for the block checkout
+- Sends the customer to the order-pay page, where the CardX Lightbox opens and takes the card
+- Marks the order paid after a successful payment and saves the CardX authorization code, order ID and gateway account on the order
+- Sandbox mode using the CardX test Lightbox
+- Optional debug logging to **WooCommerce → Status → Logs** (source `cardx-payment-gateway`)
+- Declares compatibility with WooCommerce High-Performance Order Storage (HPOS)
 
 ## Requirements
 
-- WordPress 6.x+
-- WooCommerce 8.x+
-- PHP 8.0+
-- Active CardX Merchant Account
-
----
+- WordPress 6.5 or later
+- WooCommerce (active)
+- PHP 7.4 or later
+- A CardX merchant account for live payments
 
 ## Installation
 
-1. Download or clone this repository.
+1. Clone the repository into your plugins folder:
 
-```bash
-git clone https://github.com/YOUR_USERNAME/cardx-payment-gateway.git
-```
+   ```bash
+   cd wp-content/plugins
+   git clone https://github.com/pradeepshekhawat/woocommerce-cardx-payment-gateway.git
+   ```
 
-2. Upload the plugin to:
+2. Activate **CardX Payment Gateway** under **Plugins**. It needs WooCommerce to be active.
+3. Go to **WooCommerce → Settings → Payments → CardX Payment Gateway**, fill in the settings and save.
 
-```
-wp-content/plugins/
-```
+No build step is needed: the plugin ships plain PHP and JavaScript.
 
-3. Activate the plugin.
+## Settings
 
-4. Navigate to:
+| Setting | What it does |
+|---|---|
+| Enable/Disable | Shows CardX at checkout |
+| Title | Payment method name the customer sees |
+| Description | Text shown under the payment method |
+| Sandbox | Uses the CardX test Lightbox and test account (on by default) |
+| Lightbox Account | Your CardX Lightbox account name, used in live mode |
+| Lightbox Script URL | URL of the CardX Lightbox script |
+| Debug Log | Writes requests, responses and callbacks to the WooCommerce log |
 
-```
-WooCommerce
-→ Settings
-→ Payments
-→ CardX Payment Gateway
-```
-
-5. Enter your CardX credentials.
-
-6. Save settings.
-
----
-
-## Checkout Flow
+## Checkout flow
 
 ```
-Customer Checkout
+Customer picks CardX and places the order
         │
         ▼
-Select CardX
+Order is created as "Pending payment", cart is emptied
         │
         ▼
-Place Order
+Customer is sent to the order-pay page
         │
         ▼
-WooCommerce creates Pending Order
+CardX Lightbox opens and takes the card
         │
         ▼
-Redirect to Order Pay
+Lightbox callback posts the result to admin-ajax.php (action: cardx_complete_payment)
         │
         ▼
-CardX Lightbox Opens
-        │
-        ▼
-Payment Success
-        │
-        ▼
-WooCommerce Order Updated
-        │
-        ▼
-Customer Redirected to Thank You Page
+Order is marked paid (or failed) and the customer lands on the thank-you page
 ```
 
----
-
-## Plugin Structure
+## Plugin structure
 
 ```
-cardx-payment-gateway/
-│
+woocommerce-cardx-payment-gateway/
+├── cardx-payment-gateway.php       Plugin header, constants, HPOS + block checkout registration
+├── uninstall.php                   Deletes the settings and the saved CardX response on orders
+├── readme.txt                      WordPress.org-style readme
 ├── assets/
-│   ├── css/
+│   ├── images/cardx.png            Checkout icon
 │   └── js/
-│
+│       ├── payment.js              Lightbox callback, sends the result to the server
+│       └── blocks.js               Registers the method in the block checkout
 ├── includes/
-│   ├── class-cardx-gateway.php
-│   ├── class-cardx-api.php
-│   ├── class-cardx-admin.php
-│   └── class-cardx-ajax.php
-│
-├── languages/
-│
-├── cardx-payment-gateway.php
-│
-└── README.md
+│   ├── class-cardx-loader.php      Loads the classes and registers the gateway
+│   ├── class-cardx-gateway.php     WC_Payment_Gateway: settings, checkout, order-pay page
+│   ├── class-cardx-rest.php        AJAX handler that completes the order
+│   ├── class-cardx-api.php         CardX REST API client (transactions, refunds, voids)
+│   ├── class-cardx-blocks.php      Block checkout integration
+│   ├── class-cardx-helper.php      Small settings helpers
+│   └── class-cardx-logger.php      Wrapper around the WooCommerce logger
+└── templates/
+    └── payment-form.php            Order-pay page that opens the Lightbox
 ```
-
----
-
-## Configuration
-
-The plugin supports:
-
-- Merchant Account ID
-- CardX Lightbox URL
-- Test Mode
-- Debug Logging
-- Payment Callback URL
-
----
-
-## Development
-
-Clone the repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/cardx-payment-gateway.git
-```
-
-Install dependencies
-
-```bash
-composer install
-```
-
-Build assets (if required)
-
-```bash
-npm install
-npm run build
-```
-
----
-
-## Hooks
-
-### Actions
-
-```php
-do_action( 'cardx_before_payment', $order );
-```
-
-```php
-do_action( 'cardx_payment_success', $order );
-```
-
-```php
-do_action( 'cardx_payment_failed', $order );
-```
-
-### Filters
-
-```php
-apply_filters( 'cardx_payment_request', $request );
-```
-
-```php
-apply_filters( 'cardx_payment_response', $response );
-```
-
----
 
 ## Roadmap
 
-- [x] WooCommerce Gateway
-- [x] CardX Lightbox Integration
-- [x] AJAX Payment Completion
-- [x] Pending Payment Orders
-- [ ] Refund Support
-- [ ] Subscription Support
-- [ ] Saved Payment Methods
-- [ ] Webhook Verification
-- [ ] HPOS Certification
-- [ ] WooCommerce Blocks Checkout Support
-- [ ] Multi-Currency Support
-
----
-
-## Security
-
-This plugin follows WordPress security best practices.
-
-- Nonce Verification
-- Data Sanitization
-- Data Escaping
-- Secure AJAX Requests
-- WooCommerce Order Validation
-
----
-
-## Compatibility
-
-| Component | Supported |
-|-----------|-----------|
-| WordPress | ✅ |
-| WooCommerce | ✅ |
-| HPOS | 🚧 |
-| Classic Checkout | ✅ |
-| Block Checkout | Planned |
-
----
+- [x] WooCommerce gateway with settings
+- [x] CardX Lightbox on the order-pay page
+- [x] Order completion from the Lightbox callback
+- [x] HPOS compatibility declaration
+- [x] Basic block checkout registration
+- [ ] Verify each payment with the CardX API on the server before marking the order paid
+- [ ] Use the live Lightbox account and script URL on the order-pay page (it uses the test ones today)
+- [ ] Refunds through the CardX API (the refund button does not call CardX yet)
+- [ ] Webhook handling and signature checks
+- [ ] Translatable strings everywhere and a `languages/` folder
+- [ ] Automated tests and coding-standards checks
 
 ## Contributing
 
-Contributions are welcome.
-
-1. Fork the repository.
-2. Create a feature branch.
-
-```
-feature/new-feature
-```
-
-3. Commit your changes.
-
-```
-git commit -m "Added new feature"
-```
-
-4. Push the branch.
-
-5. Create a Pull Request.
-
----
+Issues and pull requests are welcome. Please open an issue first for larger changes.
 
 ## License
 
-This project is licensed under the GPL-2.0+ License.
-
----
+GPL-2.0-or-later. See the [GNU GPL v2](https://www.gnu.org/licenses/gpl-2.0.html).
 
 ## Author
 
-**Pradeep**
-
-Web Developer | WordPress Developer | WooCommerce Developer
-
-GitHub:
-https://github.com/pradeepshekhawat
-
----
-
-## Keywords
-
-WooCommerce CardX Payment Gateway, CardX WooCommerce Plugin, WooCommerce Payment Gateway, CardX Integration, WordPress Payment Gateway, WooCommerce Card Processing, CardX API, WooCommerce Lightbox Payment, WordPress eCommerce Plugin
-
----
+**Pradeep Shekhawat**, WordPress and WooCommerce developer: [github.com/pradeepshekhawat](https://github.com/pradeepshekhawat)
 
 ## Disclaimer
 
-This project is an independent WooCommerce integration for CardX and is not officially affiliated with or endorsed by CardX.
+This is an independent integration. It is not made, affiliated with or endorsed by CardX.
