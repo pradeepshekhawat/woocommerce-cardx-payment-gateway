@@ -33,6 +33,13 @@ class WC_Gateway_CardX extends WC_Payment_Gateway {
      */
     protected $lightbox_url;
 
+    /**
+     * Sandbox mode, 'yes' or 'no'
+     *
+     * @var string
+     */
+    protected $sandbox = 'yes';
+
     public function __construct() {
 
         $this->id                 = 'cardx';
@@ -52,23 +59,10 @@ class WC_Gateway_CardX extends WC_Payment_Gateway {
 
         $this->init_form_fields();
         $this->init_settings();
-        if ( 'yes' === $this->sandbox ) {
-
-            $this->lightbox_url = 'https://test.lightbox.cardx.com/v1/lightbox.js';
-
-        } else {
-
-            // Live Environment
-            $this->lightbox_url = 'https://lightbox.cardx.com/v1/lightbox.js';
-
-        }
-
         $this->enabled          = $this->get_option( 'enabled', 'no' );
         $this->title            = $this->get_option( 'title' );
         $this->description      = $this->get_option( 'description' );
         
-        // $this->lightbox_account = $this->get_option( 'lightbox_account' );
-        // $this->lightbox_url     = $this->get_option( 'lightbox_url' );
         $this->sandbox = $this->get_option( 'sandbox', 'yes' );
 
         if ( 'yes' === $this->sandbox ) {
@@ -80,7 +74,7 @@ class WC_Gateway_CardX extends WC_Payment_Gateway {
         } else {
 
             // Live Mode
-            $this->lightbox_account = $this->get_option( 'lightbox_account' );
+            $this->lightbox_account = trim( (string) $this->get_option( 'lightbox_account' ) );
             $this->lightbox_url     = 'https://lightbox.cardx.com/v1/lightbox.js';
 
         }
@@ -239,14 +233,8 @@ class WC_Gateway_CardX extends WC_Payment_Gateway {
             'lightbox_account' => array(
                 'title'       => __( 'Lightbox Account', 'cardx-payment-gateway' ),
                 'type'        => 'text',
-                'description' => __( 'Example: lightbtest', 'cardx-payment-gateway' ),
+                'description' => __( 'Your CardX Lightbox account name. Required when Sandbox is off.', 'cardx-payment-gateway' ),
                 'default'     => '',
-            ),
-
-            'lightbox_url' => array(
-                'title'       => __( 'Lightbox Script URL', 'cardx-payment-gateway' ),
-                'type'        => 'text',
-                'default'     => 'https://test.lightbox.cardx.com/v1/lightbox.min.js',
             ),
 
             'debug' => array(
@@ -266,6 +254,11 @@ class WC_Gateway_CardX extends WC_Payment_Gateway {
     public function is_available() {
 
         if ( 'yes' !== $this->enabled ) {
+            return false;
+        }
+
+        // Live mode cannot take payments without a Lightbox account.
+        if ( '' === $this->lightbox_account ) {
             return false;
         }
 
@@ -378,7 +371,11 @@ class WC_Gateway_CardX extends WC_Payment_Gateway {
             )
         );
 
-        return true;
+        // Refunds are not sent to CardX yet, so never report one as successful.
+        return new WP_Error(
+            'cardx_refund_not_supported',
+            __( 'CardX refunds are not available from WooCommerce yet. Refund the payment in your CardX account, then use the manual refund button to record it here.', 'cardx-payment-gateway' )
+        );
 
     }
 
@@ -432,14 +429,12 @@ class WC_Gateway_CardX extends WC_Payment_Gateway {
             return;
         }
 
-        $settings = get_option( 'woocommerce_cardx_settings', array() );
-
         wc_get_template(
             'payment-form.php',
             array(
                 'order'            => $order,
-                'lightbox_url'     => ! empty( $settings['lightbox_url'] ) ? esc_url( $settings['lightbox_url'] ) : 'https://test.lightbox.cardx.com/v1/lightbox.js',
-                'lightbox_account' => ! empty( $settings['lightbox_account'] ) ? sanitize_text_field( $settings['lightbox_account'] ) : 'lightbtest',
+                'lightbox_url'     => $this->lightbox_url,
+                'lightbox_account' => $this->lightbox_account,
             ),
             '',
             CARDX_PLUGIN_PATH . 'templates/'

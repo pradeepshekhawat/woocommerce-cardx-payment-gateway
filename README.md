@@ -43,8 +43,7 @@ No build step is needed: the plugin ships plain PHP and JavaScript.
 | Title | Payment method name the customer sees |
 | Description | Text shown under the payment method |
 | Sandbox | Uses the CardX test Lightbox and test account (on by default) |
-| Lightbox Account | Your CardX Lightbox account name, used in live mode |
-| Lightbox Script URL | URL of the CardX Lightbox script |
+| Lightbox Account | Your CardX Lightbox account name, required in live mode |
 | Debug Log | Writes requests, responses and callbacks to the WooCommerce log |
 
 ## Checkout flow
@@ -100,8 +99,8 @@ woocommerce-cardx-payment-gateway/
 - [x] HPOS compatibility declaration
 - [x] Basic block checkout registration
 - [ ] Verify each payment with the CardX API on the server before marking the order paid
-- [ ] Use the live Lightbox account and script URL on the order-pay page (it uses the test ones today)
-- [ ] Refunds through the CardX API (the refund button does not call CardX yet)
+- [x] Live Lightbox account and script on the order-pay page when Sandbox is off
+- [ ] Refunds through the CardX API (the refund button shows an error until this works)
 - [ ] Webhook handling and signature checks
 - [ ] Translatable strings everywhere and a `languages/` folder
 - [ ] Automated tests and coding-standards checks
