@@ -22,7 +22,6 @@ CardX Payment Gateway integrates CardX Lightbox with WooCommerce to securely acc
 * AJAX Payment Processing
 * Automatic Order Status Updates
 * Transaction Logging
-* Refund Support
 
 == Installation ==
 

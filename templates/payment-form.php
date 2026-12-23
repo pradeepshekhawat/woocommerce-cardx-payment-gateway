@@ -25,9 +25,9 @@ if ( empty( $order ) ) {
 
     <script
         id="cardx_lightbox_script"
-        src="https://test.lightbox.cardx.com/v1/lightbox.js"
+        src="<?php echo esc_url( $lightbox_url ); ?>"
         data-button="#pay_with_cardx"
-        data-account="lightbtest"
+        data-account="<?php echo esc_attr( $lightbox_account ); ?>"
         data-mode="payment"
         data-openOnLoad="true"
         data-displayConfirmation="false"
