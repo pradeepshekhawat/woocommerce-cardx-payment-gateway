@@ -112,7 +112,7 @@ Issues and pull requests are welcome. Please open an issue first for larger chan
 
 ## License
 
-GPL-2.0-or-later. See the [GNU GPL v2](https://www.gnu.org/licenses/gpl-2.0.html).
+GPL-2.0-or-later. See [LICENSE](LICENSE).
 
 ## Author
 
